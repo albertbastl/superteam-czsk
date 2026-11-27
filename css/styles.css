@@ -1,0 +1,2036 @@
+* {
+  box-sizing: border-box;
+}
+
+html,body {
+  margin: 0;
+  height: 100%;
+  background: #fff;
+  color: #0B0B12;
+  font-family: 'Space Grotesk',system-ui,sans-serif;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 340px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(90deg,#4FB8F0 0%,#2340D8 35%,#7B2FF7 65%,#E8344A 100%);
+  z-index: 5;
+}
+
+.hero {
+  --pt: 110px;
+  --pb: 110px;
+}
+
+/* Page-wide dot grid, aligned (via JS) to the map's neighbour dots so the map doesn't sit in a box. */
+.grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: conic-gradient(from 270deg at var(--ds) var(--ds),rgba(201,206,221,.22) 25%,transparent 0);
+  background-size: var(--dp) var(--dp);
+  background-position: var(--dx,0) var(--dy,0);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%,#000 45%,transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 50%,#000 45%,transparent 100%);
+}
+
+/* Voxel map of CZ/SK, centred between the bars. */
+.stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--pt) var(--gx) var(--pb);
+  z-index: 1;
+}
+
+/* Pixel-art doodles: CZ left gutter, SK right gutter. Wide screens only. */
+.hero {
+  --gx: 16px;
+  --edge: max(16px,calc((100% - 980px) / 4));
+  --dp: 9px;
+  --ds: 5px;
+  --cz: linear-gradient(135deg,#2CC0EE,#0A6FE0 50%,#2340D8);
+  --sk: linear-gradient(135deg,#6A1FA0,#B5157A 50%,#E8103A);
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.deco {
+  display: none;
+}
+
+/* Side gutters, from 1200px: doodles scattered by hand-picked % coords, plus small + stars. */
+@media (min-width:1200px) {
+  .hero {
+    --gx: clamp(110px,9vw,170px);
+    /* Overlays clear the doodle gutters with breathing room. */
+    --edge: max(calc(var(--gx) + 36px),calc((100% - 980px) / 4));
+  }
+  .deco {
+    --p: calc(var(--dp) * .38);
+    position: absolute;
+    top: var(--pt);
+    bottom: var(--pb);
+    z-index: 1;
+    display: block;
+    width: var(--gx);
+    pointer-events: none;
+  }
+  .deco.l {
+    left: 0;
+  }
+  .deco.r {
+    right: 0;
+  }
+  /* One shared pixel size; colour matches that end of the map. */
+  .doodle,.plus {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: calc(var(--n) * var(--p) * var(--s,1));
+    height: calc(var(--h) * var(--p) * var(--s,1));
+    transform: translate(-50%,-50%);
+  }
+  .plus {
+    opacity: .55;
+  }
+}
+
+.map {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1237/636;
+}
+
+.map img,.map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map svg {
+  overflow: visible;
+}
+
+.vshadow {
+  filter: drop-shadow(0 10px 18px rgba(11,26,140,.18));
+}
+
+/* Lifted voxel: socket + cast shadow stay, cube (top + side) rises as one piece. */
+.lift {
+  pointer-events: none;
+}
+
+/* Lift height in px comes from JS as --l (pin hover, cursor ripple, breathing, pulse wave). */
+.lc {
+  --l: 0;
+  --k: min(1,calc(var(--l) / 4));
+}
+
+.lc .cube {
+  transform: translateY(calc(var(--l) * -1px));
+  transition: transform .45s cubic-bezier(.3,1.45,.5,1);
+}
+
+/* Side hidden in the socket at rest, revealed as the cube comes out. */
+.lc .side {
+  transform: translateY(-2.4px);
+  transition: transform .45s cubic-bezier(.3,1.45,.5,1);
+}
+
+.lc.up .side {
+  transform: none;
+}
+
+.lc .side-shade {
+  opacity: .45;
+}
+
+/* Highlight overlay instead of filter: brightness (per-element filters are costly). */
+.lc .hl {
+  opacity: calc(var(--l) * .025);
+  transition: opacity .3s;
+}
+
+/* Own compositor layer so lift animation doesn't repaint the map art. */
+#vox {
+  will-change: transform;
+}
+
+.lc .hole {
+  opacity: calc(var(--k) * .55);
+  transition: opacity .3s;
+}
+
+.lc .gs {
+  opacity: calc(var(--k) * .25);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(calc(1 - var(--l) * .025));
+  transition: opacity .35s,transform .45s;
+}
+
+/* Breathing: slow, soft rise and settle. */
+.lc.slow .cube,.lc.slow .side,.lc.slow .gs {
+  transition-duration: 1.4s;
+  transition-timing-function: cubic-bezier(.45,0,.25,1);
+}
+
+.lc.slow .hl,.lc.slow .hole {
+  transition-duration: 1.4s;
+}
+
+/* Community pins: one per city, anchored by the dot at the city's location. */
+/* Matches the letterboxed map art when .map is taller than its aspect ratio. */
+.pins {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1237/636;
+  transform: translateY(-50%);
+  pointer-events: none;
+  --avb: 30px;
+}
+
+.pin {
+  --av: var(--avb);
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #2340D8;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%,calc(-100% - 12px));
+  transform-origin: 50% 100%;
+  box-shadow: 0 6px 18px rgba(11,26,140,.22),0 0 0 1px rgba(11,11,18,.06);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;
+}
+
+.pin.big {
+  --av: calc(var(--avb) * 1.2);
+}
+
+/* Tail. */
+.pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border-radius: 0 0 3px 0;
+  transform: translateX(-50%) rotate(45deg);
+  z-index: -1;
+}
+
+.pin-dot {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 12px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: linear-gradient(135deg,#0A6FE0,#6A1FA0 60%,#E8103A);
+  box-shadow: 0 1px 4px rgba(11,26,140,.4);
+  transform: translate(-50%,-50%);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1);
+}
+
+.pin:hover,.pin:focus-visible,.pin.on {
+  z-index: 1000 !important;
+  transform: translate(-50%,calc(-100% - 18px));
+  box-shadow: 0 10px 24px rgba(11,26,140,.3),0 0 0 1px rgba(11,11,18,.06);
+}
+
+.pin:hover .pin-dot,.pin:focus-visible .pin-dot,.pin.on .pin-dot {
+  top: calc(100% + 18px);
+}
+
+.pin:focus-visible {
+  outline: 3px solid #2340D8;
+  outline-offset: 3px;
+}
+
+.pin.on {
+  box-shadow: 0 10px 24px rgba(11,26,140,.3),0 0 0 2px #2340D8;
+}
+
+.stack {
+  display: flex;
+}
+
+.av {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--av);
+  height: var(--av);
+  border-radius: 50%;
+  border: 2px solid #fff;
+  overflow: hidden;
+  background: var(--c,#2340D8);
+  color: #fff;
+  font-weight: 700;
+  font-size: calc(var(--av) * .36);
+  letter-spacing: .02em;
+  line-height: 1;
+}
+
+.av.sq {
+  border-radius: 28%;
+}
+
+/* Inside the round pin bubble everything is round. */
+.pin .av.sq {
+  border-radius: 50%;
+}
+
+.av img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #fff;
+}
+
+.av.idn svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stack .av + .av {
+  margin-left: calc(var(--av) * -.22);
+}
+
+.more {
+  padding: 0 calc(var(--av) * .28) 0 calc(var(--av) * .18);
+  font-weight: 700;
+  font-size: calc(var(--av) * .42);
+  white-space: nowrap;
+}
+
+.count {
+  display: none;
+  padding: 0 calc(var(--av) * .3) 0 calc(var(--av) * .2);
+  font-weight: 700;
+  font-size: calc(var(--av) * .5);
+}
+
+.compact .stack .av + .av,.compact .more {
+  display: none;
+}
+
+.compact .count {
+  display: block;
+}
+
+.pin-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #0B0B12;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%,4px);
+  transition: opacity .15s,transform .2s;
+}
+
+.pin:hover .pin-label,.pin:focus-visible .pin-label,.pin.on .pin-label {
+  opacity: 1;
+  transform: translate(-50%,0);
+}
+
+/* Spotlight: one featured member every 5s. Bottom-left, no card: typographic block mirroring the hero copy.
+   A soft white glow (::before) fades the voxels behind it so the text stays readable. */
+.spot {
+  position: absolute;
+  left: var(--edge);
+  bottom: calc(var(--pb) + 40px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 400px;
+  max-width: calc(100% - 32px);
+  padding: 0;
+  border: 0;
+  background: none;
+  isolation: isolate;
+  color: #0B0B12;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity .3s,transform .3s cubic-bezier(.2,.8,.2,1);
+}
+
+.spot::before {
+  content: '';
+  position: absolute;
+  inset: -36px -48px;
+  z-index: -1;
+  background: radial-gradient(closest-side,rgba(255,255,255,.82) 55%,rgba(255,255,255,0));
+  pointer-events: none;
+}
+
+.spot.in {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity .4s,transform .55s cubic-bezier(.3,1.3,.5,1);
+}
+
+.spot:focus-visible {
+  outline: 3px solid #2340D8;
+  outline-offset: 8px;
+  border-radius: 8px;
+}
+
+.spot-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #2340D8;
+}
+
+.spot-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.spot-av .av {
+  --av: 64px;
+  border: 0;
+  box-shadow: 0 8px 20px rgba(11,26,140,.22),0 0 0 3px #fff;
+}
+
+.spot-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+
+.spot-txt b {
+  font-family: 'Chakra Petch',sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color .2s;
+}
+
+.spot:hover .spot-txt b {
+  color: #2340D8;
+}
+
+.spot-tag {
+  font-size: 15px;
+  font-weight: 500;
+  color: #1E1E2C;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "More info" hint + 5s countdown track. */
+.spot-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #0B0B12;
+  white-space: nowrap;
+}
+
+.spot-foot svg {
+  transition: transform .2s;
+}
+
+.spot:hover .spot-foot svg {
+  transform: translateX(3px);
+}
+
+.spot-track {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(11,11,18,.08);
+  overflow: hidden;
+}
+
+.spot-bar {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,#0A6FE0 0%,#0A3FC8 35%,#6A1FA0 72%,#E8103A 100%);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.spot.in .spot-bar {
+  animation: spot-bar 5s linear forwards;
+}
+
+.spot.hold .spot-bar {
+  animation-play-state: paused;
+}
+
+@keyframes spot-bar {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (max-width:1199px) {
+  .spot {
+    width: 320px;
+    gap: 10px;
+  }
+  .spot-av .av {
+    --av: 50px;
+  }
+  .spot-txt b {
+    font-size: 22px;
+  }
+  .spot-tag {
+    font-size: 13px;
+  }
+}
+
+/* Its city pin lifts and grows (scaled from the tail; dot offset compensates so it stays on the city). */
+.pin.spotlit {
+  z-index: 999 !important;
+  transform: translate(-50%,calc(-100% - 18px)) scale(1.25);
+  box-shadow: 0 10px 24px rgba(11,26,140,.3),0 0 0 2px #2340D8;
+}
+
+.pin.spotlit .pin-dot {
+  top: calc(100% + 14.4px);
+}
+
+/* Featured member: moved to the front of the stack with a pop. */
+/* Ring drawn in the avatar's own border (gradient), so it stays inside the bubble padding. */
+.av.lead {
+  border-color: transparent;
+  background: linear-gradient(var(--c,#2340D8),var(--c,#2340D8)) padding-box,linear-gradient(135deg,#2CC0EE,#2340D8 40%,#7B2FF7 70%,#E8103A) border-box;
+  animation: lead-in .5s cubic-bezier(.3,1.5,.5,1) both;
+}
+
+.av.bumped {
+  display: none;
+}
+
+@keyframes lead-in {
+  from {
+    opacity: 0;
+    transform: scale(.4) translateY(6px);
+  }
+}
+
+@media (max-width:700px),(max-height:520px) {
+  .spot {
+    display: none;
+  }
+}
+
+/* Hero copy: top-right, in the free space above Slovakia. */
+.intro {
+  position: absolute;
+  top: calc(var(--pt) + 24px);
+  right: var(--edge);
+  z-index: 2;
+  max-width: 520px;
+  text-align: right;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.intro-kicker {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #2340D8;
+}
+
+.intro-title {
+  margin: 0;
+  font-family: 'Chakra Petch',sans-serif;
+  font-size: clamp(40px,3.6vw,64px);
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.intro-title span {
+  background: linear-gradient(90deg,#0A6FE0 0%,#0A3FC8 35%,#6A1FA0 72%,#E8103A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.intro-sub {
+  margin: 12px 0 0 auto;
+  max-width: 320px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #1E1E2C;
+}
+
+.hero.night .intro,.hero.night .spot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Back to day: hero copy + white glows fade in with the dark overlay (.dusk: 1.6s after .5s), not ahead of it. */
+.intro {
+  transition: opacity 1.6s ease .5s;
+}
+
+.hero.night .intro {
+  transition: opacity .8s ease;
+}
+
+.intro::before,.spot::before {
+  transition: opacity 1.6s ease .5s;
+}
+
+.hero.night .intro::before,.hero.night .spot::before {
+  opacity: 0;
+  transition: opacity .8s ease;
+}
+
+/* Same soft white glow as the spotlight, fading the voxels behind the hero copy. */
+.intro::before {
+  content: '';
+  position: absolute;
+  inset: -40px -56px;
+  z-index: -1;
+  background: radial-gradient(closest-side,rgba(255,255,255,.82) 55%,rgba(255,255,255,0));
+  pointer-events: none;
+}
+
+/* Hero copy only fits beside the map on wide screens; keep it for screen readers otherwise. */
+@media (max-width:1359px),(max-height:700px) {
+  .intro {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* Map filter: All / Builders / Projects. Sits just under the top bar. */
+.mode {
+  position: absolute;
+  top: var(--pt);
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  width: max-content;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.85);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(11,11,18,.08);
+  box-shadow: 0 6px 20px rgba(11,11,18,.10);
+  transform: translateX(-50%);
+}
+
+.mode button {
+  position: relative;
+  z-index: 1;
+  min-width: 96px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #0B0B12;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color .25s;
+}
+
+.mode button[aria-pressed="true"] {
+  color: #fff;
+}
+
+.mode button:focus-visible {
+  outline: 3px solid #2340D8;
+  outline-offset: 2px;
+}
+
+.mode-glide {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 999px;
+  background: linear-gradient(90deg,#0A6FE0 0%,#0A3FC8 35%,#6A1FA0 72%,#E8103A 100%);
+  box-shadow: 0 4px 12px rgba(35,64,216,.3);
+  transition: transform .3s cubic-bezier(.2,.8,.2,1);
+}
+
+.mode[data-m="person"] .mode-glide {
+  transform: translateX(100%);
+}
+
+.mode[data-m="project"] .mode-glide {
+  transform: translateX(200%);
+}
+
+/* City panel: right drawer on desktop, bottom sheet on mobile. */
+.panel {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  bottom: 24px;
+  z-index: 6;
+  width: min(380px,calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  background: rgba(255,255,255,.985);
+  -webkit-backdrop-filter: blur(28px) saturate(.6);
+  backdrop-filter: blur(28px) saturate(.6);
+  border: 1px solid rgba(11,11,18,.08);
+  box-shadow: 0 16px 48px rgba(11,11,18,.24);
+  transform: translateX(calc(100% + 40px));
+  transition: transform .35s cubic-bezier(.2,.8,.2,1);
+}
+
+.panel.open {
+  transform: none;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px 18px 14px 24px;
+}
+
+.panel h2 {
+  margin: 0;
+  font-family: 'Chakra Petch',sans-serif;
+  font-size: 28px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg,#0A6FE0 0%,#0A3FC8 35%,#6A1FA0 72%,#E8103A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.panel-sub {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: #5A5A6E;
+}
+
+.panel-x {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: #F1F2F8;
+  color: #0B0B12;
+  cursor: pointer;
+}
+
+.panel-x:hover {
+  background: #E4E7F6;
+}
+
+.cards {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 12px 16px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.card {
+  --av: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  color: #0B0B12;
+  text-decoration: none;
+  transition: background .15s;
+}
+
+button.card {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.card:hover {
+  background: #F1F3FF;
+}
+
+.card .av {
+  border: 0;
+}
+
+.card-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.card-txt b {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-txt small {
+  font-size: 13px;
+  color: #5A5A6E;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kind {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #6A6A80;
+}
+
+/* Member detail view. */
+.panel-ttl {
+  flex: 1;
+  min-width: 0;
+}
+
+.detail {
+  flex: 1;
+  min-height: 0;
+  padding: 14px 24px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.info-head {
+  padding: 18px 18px 0 24px;
+}
+
+.info-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.info-av .av {
+  --av: 112px;
+  border: 0;
+  border-radius: 28px;
+  box-shadow: 0 10px 28px rgba(11,26,140,.16),0 0 0 1px rgba(11,11,18,.05);
+}
+
+.info-av .av:not(.sq) {
+  border-radius: 50%;
+}
+
+.info-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #2340D8;
+}
+
+.info-city {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #6A6A80;
+}
+
+.info-city::before {
+  content: '';
+  width: 3px;
+  height: 3px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #B8BCD0;
+}
+
+.info .panel-sub {
+  margin-top: 4px;
+}
+
+.det-desc {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #1E1E2C;
+}
+
+.det-h {
+  margin: 22px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #6A6A80;
+}
+
+.det-none {
+  margin: 0;
+  font-size: 14px;
+  color: #6A6A80;
+}
+
+.det-links {
+  margin: 0 -12px;
+  padding: 0;
+  list-style: none;
+}
+
+.det-links a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  color: #0B0B12;
+  text-decoration: none;
+  transition: background .15s;
+}
+
+.det-links a:hover {
+  background: #F1F3FF;
+}
+
+.det-links b {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.det-links small {
+  min-width: 0;
+  font-size: 13px;
+  color: #5A5A6E;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.det-links svg {
+  color: #2340D8;
+  transition: transform .15s;
+}
+
+.det-links a:hover svg {
+  transform: translate(2px,-2px);
+}
+
+.panel-x:focus-visible,.det-links a:focus-visible,.card:focus-visible {
+  outline: 3px solid #2340D8;
+  outline-offset: 2px;
+}
+
+/* Detail drawer: mirrors the city panel on the left. */
+.panel.info {
+  right: auto;
+  left: 24px;
+  z-index: 7;
+  transform: translateX(calc(-100% - 40px));
+}
+
+.panel.info.open {
+  transform: none;
+}
+
+@media (max-width:700px) {
+  .info-av .av {
+    --av: 80px;
+    border-radius: 22px;
+  }
+  .info-kicker {
+    margin-top: 14px;
+  }
+  .panel.info {
+    left: 8px;
+    right: 8px;
+    transform: translateY(calc(100% + 24px));
+  }
+  .panel {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 72dvh;
+    border-radius: 24px;
+    transform: translateY(calc(100% + 24px));
+  }
+}
+
+.bar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: 980px;
+  max-width: calc(100% - 32px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.80);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(11,11,18,.08);
+  box-shadow: 0 8px 30px rgba(11,11,18,.12);
+}
+
+.top {
+  top: 24px;
+  padding: 10px 10px 10px 22px;
+}
+
+.bottom {
+  bottom: 24px;
+  padding: 10px;
+  min-height: 70px;
+  justify-content: center;
+  text-align: center;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.side {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background: linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#0A6FE0 0%,#0A3FC8 35%,#6A1FA0 72%,#E8103A 100%) border-box;
+  color: #0B0B12;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: .08em;
+  text-decoration: none;
+  white-space: nowrap;
+  justify-self: start;
+  transition: color .2s,background .2s,transform .2s,box-shadow .2s;
+}
+
+.side.end {
+  justify-self: end;
+}
+
+.side:hover {
+  color: #fff;
+  background: linear-gradient(90deg,#0A6FE0 0%,#0A3FC8 35%,#6A1FA0 72%,#E8103A 100%) padding-box,linear-gradient(90deg,#0A6FE0 0%,#0A3FC8 35%,#6A1FA0 72%,#E8103A 100%) border-box;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(35,64,216,.25);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+}
+
+.logo img {
+  width: 40px;
+  height: auto;
+  display: block;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.links a {
+  position: relative;
+  color: #0B0B12;
+  text-decoration: none;
+}
+
+.links a:hover {
+  color: #2340D8;
+}
+
+.join {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,#0A6FE0 0%,#0A3FC8 35%,#6A1FA0 72%,#E8103A 100%);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: .08em;
+  white-space: nowrap;
+  transition: filter .2s;
+}
+
+.join:hover {
+  filter: brightness(1.12);
+}
+
+.join:focus-visible,.links a:focus-visible,.side:focus-visible,.logo:focus-visible {
+  outline: 3px solid #2340D8;
+  outline-offset: 3px;
+}
+
+.slogan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.menu-btn {
+  display: none;
+}
+
+@media (max-width:900px) {
+  .top {
+    gap: 8px;
+  }
+  .top .join {
+    margin-left: auto;
+  }
+  .links {
+    display: none;
+  }
+  /* Hamburger: links drop down under the top bar. */
+  .menu-btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #F1F2F8;
+    color: #0B0B12;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .menu-btn:hover {
+    background: #E4E7F6;
+  }
+  .menu-btn:focus-visible {
+    outline: 3px solid #2340D8;
+    outline-offset: 3px;
+  }
+  .menu-btn span,.menu-btn span::before,.menu-btn span::after {
+    display: block;
+    width: 18px;
+    height: 2.4px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform .25s cubic-bezier(.2,.8,.2,1),background .15s;
+  }
+  .menu-btn span {
+    position: relative;
+  }
+  .menu-btn span::before,.menu-btn span::after {
+    content: "";
+    position: absolute;
+    left: 0;
+  }
+  .menu-btn span::before {
+    transform: translateY(-6px);
+  }
+  .menu-btn span::after {
+    transform: translateY(6px);
+  }
+  .menu-open .menu-btn span {
+    background: transparent;
+  }
+  .menu-open .menu-btn span::before {
+    transform: rotate(45deg);
+  }
+  .menu-open .menu-btn span::after {
+    transform: rotate(-45deg);
+  }
+  .menu-open .links {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 8px;
+    border-radius: 26px;
+    background: #fff;
+    border: 1px solid rgba(11,11,18,.08);
+    box-shadow: 0 16px 40px rgba(11,11,18,.18);
+    animation: menu-in .25s cubic-bezier(.2,.8,.2,1);
+  }
+  .menu-open .links a {
+    padding: 14px 18px;
+    border-radius: 18px;
+  }
+  .menu-open .links a:hover {
+    background: #F1F3FF;
+  }
+  .side {
+    display: none;
+  }
+  .bottom {
+    grid-template-columns: auto;
+  }
+  .bottom {
+    border-radius: 28px;
+    padding: 12px 20px;
+    min-height: 0;
+  }
+}
+
+@media (max-height:520px) {
+  .top {
+    top: 12px;
+  }
+  .bottom {
+    bottom: 12px;
+  }
+  .top,.bottom {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    min-height: 0;
+  }
+  .join,.side {
+    min-height: 40px;
+  }
+}
+
+@media (max-width:520px) {
+  .mode button {
+    min-width: 0;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .slogan {
+    font-size: 13px;
+  }
+  .join {
+    padding: 0 18px;
+  }
+}
+
+/* Night: page goes dark (fixed overlay, under the pins layer), members glow as lights (canvas from JS). */
+.dusk {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: #000;
+  opacity: 0;
+  transition: opacity 1.6s ease .5s;
+}
+
+.lights {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1237/636;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.pins {
+  transition: opacity .8s ease .6s;
+}
+
+.hero.night .dusk {
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+/* Night: everything else fades out; only outlines, lights, navbars, mode switch and night switch remain. */
+.hero::before,.grid,.deco,.mode {
+  transition: opacity .8s ease;
+}
+
+.hero.night .bar,.hero.night .mode {
+  background: #fff;
+}
+
+.hero.night::before,.hero.night .grid,.hero.night .deco {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero.night .lights {
+  opacity: 1;
+  transition: opacity 1.4s ease .2s;
+}
+
+.hero.night .pins {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+.hero.night .pin {
+  pointer-events: none;
+}
+
+/* Night easter egg: pixel bulb on a bead-chain cord hanging from the map's bottom edge (eastern Slovakia).
+   Tap / pull it down to switch the map to night; at night the bulb glows. --pull (px) comes from JS while dragging.
+   .hang matches the letterboxed map art like .pins, so --ax/--ay are map coordinates (viewBox 1112,503). */
+.hang {
+  --bp: 3px;
+  --cl: 64px;
+  --ax: 92.6%;
+  --ay: 77.7%;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 700; /* above city pins (z = their y), below a hovered pin */
+  width: 100%;
+  aspect-ratio: 1237/636;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.bulb {
+  --pull: 0px;
+  position: absolute;
+  left: var(--ax);
+  top: var(--ay);
+  z-index: 1; /* swings in front of the chat bubble */
+  padding: 0 12px 10px;
+  pointer-events: auto;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  transform: translateX(-50%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bulb.drag {
+  cursor: grabbing;
+}
+
+.bulb:focus-visible {
+  outline: 3px solid #2340D8;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.bulb-hang {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  transform: rotate(var(--rot,0deg)); /* side drag / swing-back, set from JS */
+}
+
+.bulb-cord {
+  width: 3px;
+  height: calc(var(--cl) + var(--pull));
+  background: repeating-linear-gradient(#8A90B0 0 3px,transparent 3px 5px);
+  transition: height .6s cubic-bezier(.3,1.9,.5,1),background .6s;
+}
+
+.bulb.drag .bulb-cord {
+  transition: none;
+}
+
+/* .hang prefix: beats the generic `.map svg` (absolute, full size) rule. */
+.hang .bulb-svg {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: calc(11 * var(--bp));
+  height: calc(14 * var(--bp));
+  transition: filter .6s;
+}
+
+.bulb-glass {
+  fill: #fff;
+  transition: fill .4s;
+}
+
+.bulb-fil {
+  fill: #C9CEDD;
+  transition: fill .4s;
+}
+
+/* Swings when the cursor brushes past (--dir: swing direction). */
+.bulb.sway .bulb-hang {
+  animation: bulb-sway 1.6s cubic-bezier(.3,0,.4,1);
+}
+
+@keyframes bulb-sway {
+  15% {
+    transform: rotate(calc(var(--dir,1) * 10deg));
+  }
+  38% {
+    transform: rotate(calc(var(--dir,1) * -7deg));
+  }
+  60% {
+    transform: rotate(calc(var(--dir,1) * 4deg));
+  }
+  80% {
+    transform: rotate(calc(var(--dir,1) * -2deg));
+  }
+}
+
+/* Tap (or keyboard): a quick tug on the cord. */
+.bulb.tug .bulb-cord {
+  animation: bulb-tug .55s cubic-bezier(.3,1.6,.5,1);
+}
+
+@keyframes bulb-tug {
+  30% {
+    height: calc(var(--cl) + 16px);
+  }
+}
+
+.hero.night .bulb-cord {
+  background: repeating-linear-gradient(#C9CEDD 0 3px,transparent 3px 5px);
+}
+
+.hero.night .bulb-glass {
+  fill: #FFD27A;
+}
+
+.hero.night .bulb-fil {
+  fill: #FFF6D8;
+}
+
+.hero.night .bulb-svg {
+  filter: drop-shadow(0 0 3px rgba(255,214,130,.95)) drop-shadow(0 0 14px rgba(255,180,70,.7)) drop-shadow(0 0 36px rgba(255,160,60,.45));
+  animation: bulb-on .5s steps(1);
+}
+
+/* Switch-on flicker. */
+@keyframes bulb-on {
+  0%,30% {
+    filter: none;
+  }
+  15%,45% {
+    filter: drop-shadow(0 0 3px rgba(255,214,130,.95));
+  }
+}
+
+/* gn / gm message box beside the bulb; hint in the placeholder. */
+.gn {
+  --gn-w: 200px;
+  position: absolute;
+  /* Centred under the bulb. */
+  top: calc(var(--ay) + var(--cl) + 14 * var(--bp) + 12px);
+  left: var(--ax);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: var(--gn-w);
+  margin: 0;
+  font-size: 13px;
+  color: #0B0B12;
+  transform-origin: 50% 0;
+  transform: translateX(calc(-50% + var(--gn-dx,0px))) scale(.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s,transform .4s cubic-bezier(.3,1.6,.5,1);
+}
+
+.gn.show {
+  opacity: 1;
+  transform: translateX(calc(-50% + var(--gn-dx,0px)));
+  pointer-events: auto;
+}
+
+.gn-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 2px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(11,26,140,.12),0 0 0 1px rgba(11,11,18,.08);
+  transition: background .6s,box-shadow .2s;
+}
+
+.gn-bar:focus-within {
+  box-shadow: 0 6px 18px rgba(11,26,140,.12),0 0 0 2px #2340D8;
+}
+
+.gn-in {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+}
+
+.gn-in::placeholder {
+  color: #4A4A5E;
+  font-weight: 500;
+}
+
+/* Touch: 16px so iOS doesn't zoom on focus. */
+@media (pointer:coarse) {
+  .gn-in {
+    font-size: 16px;
+  }
+}
+
+.gn-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#0A6FE0,#6A1FA0 60%,#E8103A);
+  color: #fff;
+  cursor: pointer;
+  transition: filter .2s,transform .2s,opacity .2s;
+}
+
+.gn-in:placeholder-shown + .gn-send {
+  opacity: .45;
+}
+
+/* .hang prefix: beats the generic `.map svg` (absolute, full size) rule. */
+.hang .gn-send svg {
+  position: static;
+  width: 13px;
+  height: 13px;
+}
+
+.gn-send:hover {
+  filter: brightness(1.12);
+}
+
+.gn-send:active {
+  transform: scale(.92);
+}
+
+.gn-send:focus-visible {
+  outline: 2px solid #2340D8;
+  outline-offset: 2px;
+}
+
+.hero.night .gn {
+  color: #fff;
+}
+
+.hero.night .gn-bar {
+  background: #1B1F45;
+  box-shadow: 0 6px 18px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.12);
+}
+
+.hero.night .gn-bar:focus-within {
+  box-shadow: 0 6px 18px rgba(0,0,0,.4),0 0 0 2px #FFD27A;
+}
+
+.hero.night .gn-in::placeholder {
+  color: rgba(255,255,255,.75);
+}
+
+/* Wrong word: little head shake. */
+.gn-bar.no {
+  animation: gn-no .35s;
+}
+
+@keyframes gn-no {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+/* Small screens: tighter, and only the latest exchange. */
+@media (max-width:600px) {
+  .gn {
+    --gn-w: 168px;
+    gap: 6px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .gn-bar.no {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .pin,.pin-dot,.pin-label,.panel,.lc *,.mode-glide,.mode button {
+    transition: none;
+  }
+  .spot,.spot.in {
+    transition: opacity .2s;
+    transform: none;
+  }
+  .av.lead {
+    animation: none;
+  }
+  .bulb.sway .bulb-hang,.bulb.tug .bulb-cord,.hero.night .bulb-svg {
+    animation: none;
+  }
+  .bulb-cord {
+    transition: none;
+  }
+}
+
+/* Laptop widths: tighter hero copy, spotlight and switch so they don't crowd the map or the doodles. */
+@media (min-width:1200px) and (max-width:1679px) {
+  .intro {
+    max-width: 420px;
+  }
+  .intro-kicker {
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .intro-title {
+    font-size: clamp(34px,2.9vw,48px);
+  }
+  .intro-sub {
+    max-width: 280px;
+    font-size: 14px;
+  }
+  .spot {
+    width: 300px;
+    gap: 9px;
+    bottom: calc(var(--pb) + 32px);
+  }
+  .spot-kind {
+    font-size: 11px;
+  }
+  .spot-main {
+    gap: 12px;
+  }
+  .spot-av .av {
+    --av: 46px;
+  }
+  .spot-txt b {
+    font-size: 22px;
+  }
+  .spot-tag {
+    font-size: 13px;
+  }
+  .spot-foot {
+    font-size: 11px;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Phone landscape: little height, free space left/right of the map. Filter switch goes vertical in the left gutter. */
+@media (orientation:landscape) and (max-height:520px) {
+  .mode {
+    left: var(--edge);
+    grid-template-columns: none;
+    grid-template-rows: repeat(3,1fr);
+    border-radius: 22px;
+    transform: none;
+  }
+  .mode button {
+    min-width: 0;
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+  .mode-glide {
+    right: 4px;
+    bottom: auto;
+    width: auto;
+    height: calc((100% - 8px) / 3);
+    border-radius: 18px;
+  }
+  .mode[data-m="person"] .mode-glide {
+    transform: translateY(100%);
+  }
+  .mode[data-m="project"] .mode-glide {
+    transform: translateY(200%);
+  }
+  .hang {
+    --bp: 2px;
+    --cl: 14px;
+  }
+}
+
+/* Portrait screens (phones, tablets, rotated monitors): the map is short and wide, so stack everything
+   in one column instead of overlaying it: copy, filter, map, spotlight, footer. */
+@media (max-aspect-ratio:5/6) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .hero > * {
+    flex: none;
+  }
+  /* Pixel art: a few doodles beside the headline and in a row above the footer (--iy / --sy from JS). */
+  .deco {
+    --p: clamp(1.1px,.41vw,2.4px);
+    position: absolute;
+    inset: 0;
+    z-index: 3; /* above the headline's white glow */
+    display: block;
+    width: auto;
+    pointer-events: none;
+  }
+  .doodle,.plus {
+    position: absolute;
+    display: none;
+    width: calc(var(--n) * var(--p) * var(--s,1));
+    height: calc(var(--h) * var(--p) * var(--s,1));
+    transform: translate(-50%,-50%);
+  }
+  .plus {
+    opacity: .55;
+  }
+  .deco > :nth-child(-n+5) {
+    display: block;
+  }
+  .deco.l > :nth-child(1) {
+    left: 10%;
+    top: calc(var(--iy) - 14px);
+  }
+  .deco.l > :nth-child(2) {
+    left: 13%;
+    top: var(--sy);
+  }
+  .deco.l > :nth-child(3) {
+    display: none;
+  }
+  .deco.l > :nth-child(4) {
+    left: 22%;
+    top: calc(var(--iy) - 84px);
+  }
+  .deco.l > :nth-child(5) {
+    left: 32%;
+    top: var(--sy);
+  }
+  .deco.r > :nth-child(1) {
+    left: 90%;
+    top: calc(var(--iy) - 40px);
+  }
+  .deco.r > :nth-child(2) {
+    left: 89%;
+    top: calc(var(--iy) + 22px);
+  }
+  .deco.r > :nth-child(3) {
+    left: 87%;
+    top: var(--sy);
+  }
+  .deco.r > :nth-child(4) {
+    left: 68%;
+    top: var(--sy);
+  }
+  .deco.r > :nth-child(5) {
+    left: 95%;
+    top: calc(var(--iy) - 92px);
+  }
+  .bar {
+    position: relative;
+    left: auto;
+    transform: none;
+  }
+  .top {
+    top: auto;
+    order: 1;
+    margin-top: 16px;
+    margin-bottom: auto;
+  }
+  .intro {
+    order: 2;
+    position: relative;
+    top: auto;
+    right: auto;
+    width: auto;
+    height: auto;
+    max-width: calc(100% - 40px);
+    margin-top: clamp(24px,4vh,56px);
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    text-align: center;
+  }
+  .intro-title {
+    font-size: clamp(28px,8.4vw,64px);
+  }
+  .intro-sub {
+    margin: 12px auto 0;
+  }
+  .mode {
+    order: 3;
+    position: relative;
+    top: auto;
+    left: auto;
+    margin-top: clamp(16px,3vh,36px);
+    transform: none;
+  }
+  .stage {
+    order: 4;
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 1280px;
+    padding: clamp(12px,2.5vh,40px) 12px;
+  }
+  .map {
+    width: 100%;
+    height: auto;
+  }
+  .spot {
+    order: 5;
+    display: flex;
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: min(400px,calc(100% - 48px));
+    /* Room for the row of pixel art; also keeps a gap above the footer when the auto margin collapses. */
+    margin-bottom: clamp(52px,9vh,80px);
+  }
+  .bottom {
+    order: 7;
+    bottom: auto;
+    margin: auto 0 16px;
+  }
+  /* Not over the map here, so no glow needed (it would wash out the bulb hanging above). */
+  .spot::before {
+    display: none;
+  }
+}
+
+@media (max-aspect-ratio:5/6) and (min-width:600px) {
+  .spot {
+    width: 400px;
+    gap: 12px;
+  }
+  .spot-av .av {
+    --av: 64px;
+  }
+  .spot-txt b {
+    font-size: 30px;
+  }
+  .spot-tag {
+    font-size: 15px;
+  }
+}
+
+/* Phones: no filter switch (map shows projects only, set in JS), no night easter egg (bulb + chat). */
+@media (max-width:600px),(orientation:landscape) and (max-height:520px) {
+  .mode,.hang {
+    display: none;
+  }
+}
+
+/* Phone portrait: footer follows the content instead of sticking to the bottom edge;
+   leftover height is split above the headline and below the footer. */
+@media (max-aspect-ratio:5/6) and (max-width:600px) {
+  .hero {
+    padding-bottom: 16px;
+  }
+  .hang {
+    --bp: 2px;
+    --cl: 10px;
+  }
+  /* Headline left-aligned, same left edge as the spotlight; doodles move to the free right side. */
+  .intro {
+    width: calc(100% - 48px);
+    max-width: none;
+    text-align: left;
+  }
+  .intro-sub {
+    margin: 12px 0 0;
+  }
+  .deco.r > :nth-child(1) {
+    left: 68%;
+    top: var(--sy);
+  }
+  .deco.r > :nth-child(4) {
+    display: none;
+  }
+  .deco.r > :nth-child(2) {
+    left: 93%;
+    top: calc(var(--iy) - 46px);
+  }
+  .deco.l > :nth-child(1) {
+    left: 85%;
+    top: var(--iy);
+  }
+  .deco.l > :nth-child(4) {
+    left: 56%;
+    top: calc(var(--iy) - 92px);
+  }
+  .deco.r > :nth-child(5) {
+    left: 95%;
+    top: calc(var(--iy) - 92px);
+  }
+  /* Short countdown bar instead of a full-width one. */
+  .spot-foot {
+    width: auto;
+  }
+  .spot-track {
+    flex: none;
+    width: 56px;
+  }
+  .bottom {
+    margin: 0 0 auto;
+  }
+}

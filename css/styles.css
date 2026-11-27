@@ -701,8 +701,31 @@ html,body {
   pointer-events: none;
 }
 
-/* Hero copy only fits beside the map on wide screens; keep it for screen readers otherwise. */
+/* Smaller screens: compact hero copy, still top-right in the free corner above Slovakia. */
 @media (max-width:1359px),(max-height:700px) {
+  .intro {
+    top: calc(var(--pt) + 16px);
+    max-width: 320px;
+  }
+  .intro-kicker {
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+  .intro-title {
+    font-size: clamp(26px,2.9vw,40px);
+  }
+  .intro-sub {
+    max-width: 240px;
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .intro::before {
+    inset: -28px -40px;
+  }
+}
+
+/* Too tight beside the map: keep it for screen readers only. */
+@media (max-width:899px),(max-height:559px) {
   .intro {
     position: absolute;
     width: 1px;

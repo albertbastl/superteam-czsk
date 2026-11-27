@@ -591,7 +591,7 @@
   }
   function quiet() {
     if (night) night.end();
-    if (spot) spot.stop();
+    if (spot) spot.hold();
   }
   function idle() {
     if (!current && !sel && spot) spot.go();
@@ -847,7 +847,7 @@
     return {
       next: function () { clearTimeout(timer); paused = false; card.classList.remove('hold'); next(); },
       start: function () { setTimeout(next, 900); },
-      // A city panel is open: hide the card and un-feature the pin until it closes.
+      // Night view: hide the card and un-feature the pin until it ends.
       stop: function () {
         stopped = true;
         clearTimeout(timer);
@@ -856,11 +856,28 @@
         card.classList.remove('in', 'hold');
         mark(false);
       },
+      // A panel is open: the card stays visible, just stops rotating (and un-features the pin).
+      hold: function () {
+        if (stopped) return;
+        stopped = true;
+        clearTimeout(timer);
+        paused = false;
+        card.classList.add('hold');
+        mark(false);
+      },
       go: function () {
         if (!stopped) return;
         stopped = false;
         clearTimeout(timer);
-        timer = setTimeout(next, 600);
+        card.classList.remove('hold');
+        if (shown && card.classList.contains('in')) {
+          mark(true);
+          bar.style.animation = 'none';
+          bar.offsetWidth;
+          bar.style.animation = '';
+          schedule(DUR);
+        }
+        else timer = setTimeout(next, 600);
       }
     };
   })();

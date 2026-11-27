@@ -479,6 +479,10 @@
   var infoX = document.getElementById('info-x');
   var infoAv = document.getElementById('info-av');
   var infoKicker = document.getElementById('info-kicker');
+  var infoBack = document.getElementById('info-back');
+  var infoBackTo = document.getElementById('info-back-to');
+  // Phones: city list is a bottom sheet; the detail covers it exactly, with a back arrow.
+  var SHEET = matchMedia('(max-width: 700px)');
   var PIN_ICO = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
   var current = null, sel = null, hideTimer, infoTimer, night = null;
 
@@ -614,8 +618,16 @@
     detailEl.scrollTop = 0;
     quiet();
     clearTimeout(infoTimer);
+    var stack = SHEET.matches && !!current;
+    info.classList.toggle('stacked', stack);
+    infoBack.hidden = !stack;
+    info.style.top = stack ? panel.getBoundingClientRect().top + 'px' : '';
+    if (stack) {
+      infoBackTo.textContent = cities[current] ? cities[current].name : 'Back';
+      infoBack.setAttribute('aria-label', 'Back to ' + infoBackTo.textContent);
+    }
     slideIn(info);
-    infoX.focus({ preventScroll: true });
+    (stack ? infoBack : infoX).focus({ preventScroll: true });
   }
 
   function closeInfo() {
@@ -663,6 +675,7 @@
 
   closeBtn.addEventListener('click', close);
   infoX.addEventListener('click', closeInfo);
+  infoBack.addEventListener('click', closeInfo);
   addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     sel ? closeInfo() : close();

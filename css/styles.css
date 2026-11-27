@@ -240,7 +240,8 @@ html,body {
   pointer-events: auto;
   transform: translate(-50%,calc(-100% - 12px));
   transform-origin: 50% 100%;
-  box-shadow: 0 6px 18px rgba(11,26,140,.22),0 0 0 1px rgba(11,11,18,.06);
+  --ring: 0 0 0 1px rgba(11,11,18,.1);
+  box-shadow: 0 6px 18px rgba(11,26,140,.22),var(--ring);
   transition: transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;
 }
 
@@ -248,17 +249,30 @@ html,body {
   --av: calc(var(--avb) * 1.2);
 }
 
-/* Tail. */
+/* Tail: a rotated square with the same ring as the bubble. Its side corners sit well inside the bubble
+   (even where a round bubble curves up), so the white fill (::before) hides them and only the two lower
+   edges cross the bubble's ring: one clean outline, no notch at the joint. */
 .pin::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -4px;
-  width: 10px;
-  height: 10px;
+  bottom: -2.5px;
+  width: 14px;
+  height: 14px;
   background: #fff;
   border-radius: 0 0 3px 0;
+  box-shadow: var(--ring),3px 3px 6px rgba(11,26,140,.14);
   transform: translateX(-50%) rotate(45deg);
+  z-index: -2;
+  transition: box-shadow .25s;
+}
+
+.pin::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fff;
   z-index: -1;
 }
 
@@ -276,14 +290,16 @@ html,body {
   transition: transform .25s cubic-bezier(.2,.8,.2,1);
 }
 
+/* Grows from the tail instead of jumping up, so it never slides out from under the cursor
+   (a lift made overlapping bubbles flicker). Dot offset divided by the scale stays on the city. */
 .pin:hover,.pin:focus-visible,.pin.on {
   z-index: 1000 !important;
-  transform: translate(-50%,calc(-100% - 18px));
-  box-shadow: 0 10px 24px rgba(11,26,140,.3),0 0 0 1px rgba(11,11,18,.06);
+  transform: translate(-50%,calc(-100% - 12px)) scale(1.1);
+  box-shadow: 0 10px 24px rgba(11,26,140,.3),var(--ring);
 }
 
 .pin:hover .pin-dot,.pin:focus-visible .pin-dot,.pin.on .pin-dot {
-  top: calc(100% + 18px);
+  top: calc(100% + 12px / 1.1);
 }
 
 .pin:focus-visible {
@@ -291,8 +307,8 @@ html,body {
   outline-offset: 3px;
 }
 
-.pin.on {
-  box-shadow: 0 10px 24px rgba(11,26,140,.3),0 0 0 2px #2340D8;
+.pin.on,.pin.spotlit {
+  --ring: 0 0 0 2px #2340D8;
 }
 
 .stack {
@@ -571,12 +587,12 @@ html,body {
 /* Its city pin lifts and grows (scaled from the tail; dot offset compensates so it stays on the city). */
 .pin.spotlit {
   z-index: 999 !important;
-  transform: translate(-50%,calc(-100% - 18px)) scale(1.25);
-  box-shadow: 0 10px 24px rgba(11,26,140,.3),0 0 0 2px #2340D8;
+  transform: translate(-50%,calc(-100% - 12px)) scale(1.25);
+  box-shadow: 0 10px 24px rgba(11,26,140,.3),var(--ring);
 }
 
 .pin.spotlit .pin-dot {
-  top: calc(100% + 14.4px);
+  top: calc(100% + 12px / 1.25);
 }
 
 /* Featured member: moved to the front of the stack with a pop. */
@@ -1081,6 +1097,46 @@ button.card:hover {
     border-radius: 24px;
     transform: translateY(calc(100% + 24px));
   }
+  /* Opened from a city list: covers the list (top set in JS), slides in from the right. */
+  .panel.info.stacked {
+    max-height: none;
+    transform: translateX(calc(100% + 24px));
+  }
+  .panel.info.stacked.open {
+    transform: none;
+  }
+  .panel.info.stacked .panel-x {
+    display: none;
+  }
+}
+
+.info-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -4px 0 12px -6px;
+  padding: 6px 10px 6px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #0B0B12;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.info-back:hover {
+  background: #F1F2F8;
+}
+
+.info-back:focus-visible {
+  outline: 3px solid #2340D8;
+  outline-offset: 2px;
+}
+
+.info-back[hidden] {
+  display: none;
 }
 
 .bar {

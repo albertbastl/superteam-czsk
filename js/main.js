@@ -1097,12 +1097,36 @@
     var input = document.getElementById('gn-in');
     var bar = form && form.querySelector('.gn-bar');
     if (!form || !input) return function () {};
-    var nopeT, shown = false;
+    var nopeT, typeT, shown = false;
+    var still = matchMedia('(prefers-reduced-motion: reduce)');
+
+    function text() { return isOn() ? 'zzz… say gm here' : 'psst… say gn here'; }
+
+    // Typewriter hint in the placeholder (type, blink caret, retype) so it reads as "type here".
+    // Static while focused or with reduced motion.
+    function typeOut(t) {
+      clearTimeout(typeT);
+      if (still.matches || document.activeElement === input || input.value) { input.placeholder = t; return; }
+      var i = 0, b = 0;
+      (function step() {
+        if (i < t.length) { input.placeholder = t.slice(0, ++i) + '|'; typeT = setTimeout(step, 70 + Math.random() * 60); }
+        else if (b < 8) { input.placeholder = t + (b++ % 2 ? '|' : ''); typeT = setTimeout(step, 450); }
+        else { i = b = 0; input.placeholder = '|'; typeT = setTimeout(step, 500); }
+      })();
+    }
 
     function hint() {
       clearTimeout(nopeT);
-      input.placeholder = isOn() ? 'zzz… say gm' : 'psst… say gn';
+      nopeT = 0;
+      typeOut(text());
     }
+
+    input.addEventListener('focus', function () {
+      form.classList.add('used');
+      clearTimeout(typeT);
+      if (!nopeT) input.placeholder = text();
+    });
+    input.addEventListener('blur', function () { if (shown && !nopeT) hint(); });
 
     // Under the bulb: shorten the cord if it would hit the bottom bar, nudge left if it would leave the screen.
     var hang = form.parentNode, foot = document.querySelector('.bar.bottom');
@@ -1146,9 +1170,10 @@
       if (!v) return;
       input.value = '';
       if (word(v)) return; // keep focus: gm right after gn
+      clearTimeout(typeT);
       input.placeholder = 'Hmm… try ' + (isOn() ? 'gm' : 'gn');
       clearTimeout(nopeT);
-      nopeT = setTimeout(hint, 2200);
+      nopeT = setTimeout(function () { nopeT = 0; hint(); }, 2200);
       bar.classList.remove('no');
       bar.offsetWidth;
       bar.classList.add('no');

@@ -1692,8 +1692,8 @@ button.card:hover {
 }
 
 .gn-in::placeholder {
-  color: #4A4A5E;
-  font-weight: 500;
+  color: #8C8CA0;
+  font-weight: 400;
 }
 
 /* Touch: 16px so iOS doesn't zoom on focus. */
@@ -1756,7 +1756,30 @@ button.card:hover {
 }
 
 .hero.night .gn-in::placeholder {
-  color: rgba(255,255,255,.75);
+  color: rgba(255,255,255,.55);
+}
+
+/* Soft ping ring until first focus: says "type here". */
+.gn.show:not(.used) .gn-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: gn-ping 2.4s ease-out infinite;
+}
+
+.hero.night .gn.show:not(.used) .gn-bar::after {
+  --ping: 255,210,122;
+}
+
+@keyframes gn-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--ping,35,64,216),.45);
+  }
+  70%,100% {
+    box-shadow: 0 0 0 10px rgba(var(--ping,35,64,216),0);
+  }
 }
 
 /* Wrong word: little head shake. */
@@ -1783,7 +1806,7 @@ button.card:hover {
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .gn-bar.no {
+  .gn-bar.no,.gn.show:not(.used) .gn-bar::after {
     animation: none;
   }
 }

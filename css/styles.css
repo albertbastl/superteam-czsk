@@ -1973,7 +1973,7 @@ button.card:hover {
   }
 }
 
-/* Phones: no filter switch (map shows projects only, set in JS), no night easter egg (bulb + chat). */
+/* Phones: no filter switch (map shows everyone, set in JS), no night easter egg (bulb + chat). */
 @media (max-width:600px),(orientation:landscape) and (max-height:520px) {
   .mode,.hang {
     display: none;
@@ -2030,7 +2030,52 @@ button.card:hover {
     flex: none;
     width: 56px;
   }
+  /* One screen, no scroll, no footer: the map takes whatever height is left. */
+  .hero {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .top {
+    margin-bottom: 0;
+  }
   .bottom {
-    margin: 0 0 auto;
+    display: none;
+  }
+  .stage {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    container-type: size;
+  }
+  .map {
+    width: min(100cqw,calc(100cqh * 1237 / 636));
+  }
+  .spot {
+    margin-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  /* Bottom doodles: like the headline ones, a small cluster right of the spotlight (beer, sheep, plus). */
+  .spot {
+    align-self: flex-start;
+    width: calc(100% - 128px);
+    margin-left: 24px;
+  }
+  .deco.r > :nth-child(1) {
+    display: none;
+  }
+  .deco.l > :nth-child(2) {
+    left: 85%;
+    top: calc(var(--sc) + 6px);
+  }
+  .deco.r > :nth-child(3) {
+    left: 92%;
+    top: calc(var(--sc) - 40px);
+  }
+  .deco.l > :nth-child(5) {
+    left: 95%;
+    top: calc(var(--sc) + 40px);
   }
 }

@@ -19,7 +19,12 @@
       h.style.setProperty('--iy', (q.top + q.height / 2 - r.top) + 'px');
     }
     var sp = document.querySelector('.spot');
-    if (sp) h.style.setProperty('--sy', ((sp.getBoundingClientRect().bottom + br.top) / 2 - r.top) + 'px');
+    if (sp) {
+      var sr = sp.getBoundingClientRect();
+      h.style.setProperty('--sy', ((sr.bottom + br.top) / 2 - r.top) + 'px');
+      // Phone portrait (no footer): doodles sit behind the spotlight card.
+      h.style.setProperty('--sc', (sr.top + sr.height / 2 - r.top) + 'px');
+    }
   }
 
   fit();
@@ -386,11 +391,11 @@
     lifted = [];
   }
 
-  // Phones: no filter switch, the map shows projects only.
+  // Phones: no filter switch (hidden in CSS), the map shows everyone.
   var PHONE = matchMedia('(max-width: 600px), (orientation: landscape) and (max-height: 520px)');
 
   // Map filter: 'all' | 'person' | 'project'.
-  var mode = PHONE.matches ? 'project' : 'all';
+  var mode = 'all';
   function visible(k) {
     return (byCity[k] || []).filter(function (m) { return mode === 'all' || m.type === mode; });
   }
@@ -682,7 +687,7 @@
     var t = e.target.closest('button');
     if (t) setMode(t.dataset.m);
   });
-  PHONE.addEventListener('change', function () { setMode(PHONE.matches ? 'project' : 'all'); });
+  PHONE.addEventListener('change', function (m) { if (m.matches) setMode('all'); });
   function setMode(m) {
     if (m === mode) return;
     mode = m;

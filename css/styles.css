@@ -668,6 +668,28 @@ html,body {
   color: #1E1E2C;
 }
 
+.intro-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.9);
+  border: 1px solid rgba(11,11,18,.08);
+  box-shadow: 0 6px 18px rgba(11,11,18,.08);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.intro-tag img {
+  height: 16px;
+  width: auto;
+  image-rendering: pixelated;
+}
+
 .hero.night .intro,.hero.night .spot {
   opacity: 0;
   pointer-events: none;
@@ -1258,6 +1280,21 @@ button.card:hover {
   color: #2340D8;
 }
 
+.links a[aria-current="page"] {
+  color: #2340D8;
+}
+
+.links a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg,#0A6FE0 0%,#0A3FC8 35%,#6A1FA0 72%,#E8103A 100%);
+}
+
 .join {
   display: inline-flex;
   align-items: center;
@@ -1285,22 +1322,10 @@ button.card:hover {
   outline-offset: 3px;
 }
 
-.slogan {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-
 .menu-btn {
   display: none;
 }
+
 
 @media (max-width:900px) {
   .top {
@@ -1389,6 +1414,12 @@ button.card:hover {
   .menu-open .links a:hover {
     background: #F1F3FF;
   }
+  .menu-open .links a[aria-current="page"] {
+    background: #F1F3FF;
+  }
+  .menu-open .links a[aria-current="page"]::after {
+    display: none;
+  }
   .side {
     display: none;
   }
@@ -1424,9 +1455,6 @@ button.card:hover {
     min-width: 0;
     padding: 8px 12px;
     font-size: 12px;
-  }
-  .slogan {
-    font-size: 13px;
   }
   .join {
     padding: 0 18px;
@@ -2179,5 +2207,218 @@ button.card:hover {
   .deco.l > :nth-child(5) {
     left: 95%;
     top: calc(var(--sc) + 40px);
+  }
+}
+
+/* Hero tag on smaller screens. */
+@media (max-width:1359px),(max-height:700px) {
+  .intro-tag {
+    margin-top: 10px;
+    padding: 6px 12px;
+    font-size: 10px;
+  }
+  .intro-tag img {
+    height: 13px;
+  }
+}
+
+/* Portrait: hero is one stacked screen with no spare height. */
+@media (max-aspect-ratio:5/6) {
+  .intro-tag {
+    display: none;
+  }
+}
+
+/* ---------- Backers: bottom bar ----------
+   Same floating white pill as the top nav (frames the hero). Sits on the pixel horizon that
+   joins the hero to the events below (canvas in js/events.js). */
+.hero {
+  z-index: 2;   /* above the horizon canvas, which shows through the hero's transparent background */
+}
+
+.bar.bottom.backers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-height: 0;
+  padding: 8px 8px 8px 10px;
+}
+
+.backers-ttl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 6px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #2340D8;
+}
+
+/* 2x2 voxel badge in the brand gradient. */
+.backers-dot {
+  display: grid;
+  grid-template-columns: repeat(2,7px);
+  gap: 2px;
+}
+
+.backers-dot i {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+}
+
+.backers-dot i:nth-child(1) { background: #2CC0EE; }
+.backers-dot i:nth-child(2) { background: #2340D8; }
+.backers-dot i:nth-child(3) { background: #6A1FA0; }
+.backers-dot i:nth-child(4) { background: #E8103A; }
+
+.backers-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.backer {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(11,11,18,.08),0 3px 10px rgba(11,11,18,.08);
+  outline: none;
+  transition: transform .3s cubic-bezier(.3,1.5,.5,1),box-shadow .2s;
+}
+
+.backer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.backer.px img {
+  padding: 9px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* Hover: lifts like a map voxel, gradient ring, name tooltip. */
+.backer:hover,.backer:focus-visible {
+  transform: translateY(-5px);
+  box-shadow: 0 0 0 2px #fff,0 0 0 4px #2340D8,0 12px 22px rgba(11,26,140,.22);
+}
+
+.backer-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #0B0B12;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%,4px);
+  transition: opacity .15s,transform .15s;
+}
+
+.backer:hover .backer-tip,.backer:focus-visible .backer-tip {
+  opacity: 1;
+  transform: translate(-50%,0);
+}
+
+@media (max-width:1100px) {
+  .backer {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+  .backer img {
+    border-radius: 12px;
+  }
+  .backer.px img {
+    padding: 7px;
+  }
+}
+
+@media (max-width:900px) {
+  .bar.bottom.backers {
+    padding: 6px 6px 6px 8px;
+    border-radius: 999px;
+  }
+  .backers-ttl {
+    font-size: 11px;
+  }
+}
+
+@media (max-width:700px) {
+  .backers-ttl {
+    display: none;
+  }
+  .bar.bottom.backers {
+    justify-content: center;
+  }
+  .backers-list {
+    gap: 6px;
+  }
+  .backer {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .backer img {
+    border-radius: 10px;
+  }
+}
+
+@media (max-height:520px) {
+  .bar.bottom.backers {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .backer {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* Portrait (tablets): keep the old bar's height so the stacked layout fits. */
+@media (max-aspect-ratio:5/6) {
+  .bar.bottom.backers {
+    padding: 4px 4px 4px 8px;
+  }
+  .backers-ttl {
+    font-size: 10px;
+  }
+  .backer {
+    width: 33px;
+    height: 33px;
+    border-radius: 10px;
+  }
+  .backer img {
+    border-radius: 10px;
+  }
+  .backer.px img {
+    padding: 6px;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .backer,.backer-tip {
+    transition: none;
   }
 }

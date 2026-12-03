@@ -672,6 +672,8 @@
   }
 
   function closeAll() { closeInfo(); close(); }
+  // Events section closes the map drawers when the user scrolls down to it.
+  window.closeMapPanels = closeAll;
 
   closeBtn.addEventListener('click', close);
   infoX.addEventListener('click', closeInfo);

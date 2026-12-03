@@ -10,15 +10,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="preconnect" href="https://images.lumacdn.com">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/events.css">
 </head>
-<body>
+<body id="top">
 <main class="hero">
 <div class="grid" aria-hidden="true"></div>
 <header class="intro">
 <p class="intro-kicker">Superteam · Solana</p>
 <h1 class="intro-title">Uniting Czechia<br>&amp; Slovakia<br><span>once again.</span></h1>
 <p class="intro-sub">Founders, devs and creators shipping together. Find them on the map.</p>
+<p class="intro-tag"><img src="assets/svg/laptop.svg" alt="" aria-hidden="true">Build by day, beers by night.<img src="assets/svg/mug.svg" alt="" aria-hidden="true"></p>
 </header>
 <div class="stage">
 <div class="map">
@@ -63,8 +66,8 @@
 <nav class="bar top" aria-label="Main">
 <a class="logo" href="#" aria-label="Superteam Czechia &amp; Slovakia home"><img src="assets/images/logo.png" alt=""></a>
 <div class="links" id="nav-links">
-<a href="#">EVENTS</a>
-<a href="#">ECOSYSTEM</a>
+<a href="#top" aria-current="page">ECOSYSTEM</a>
+<a href="#events">EVENTS</a>
 <a href="#">OPPORTUNITIES</a>
 <a href="#">BUILD STATION</a>
 <a href="#">BLOG</a>
@@ -72,12 +75,107 @@
 <a class="join" href="#">JOIN <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></a>
 <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="Menu"><span aria-hidden="true"></span></button>
 </nav>
-<div class="bar bottom">
-<a class="side" href="#">ECOSYSTEM</a>
-<p class="slogan">Build by day, beers by night. Solana in Czechia &amp; Slovakia.</p>
-<a class="side end" href="#">OPPORTUNITIES</a>
+<div class="bar bottom backers" role="region" aria-label="Backed by the ecosystem">
+<p class="backers-ttl"><span class="backers-dot" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Backed by the ecosystem</p>
+<ul class="backers-list">
+<li><a class="backer px" href="https://solana.com" target="_blank" rel="noopener"><img src="assets/svg/solana.svg" alt="Solana" loading="lazy"><span class="backer-tip" aria-hidden="true">Solana</span></a></li>
+<li><a class="backer" href="https://marinade.finance" target="_blank" rel="noopener"><img src="assets/images/projects/marinade.jpg" alt="Marinade" loading="lazy"><span class="backer-tip" aria-hidden="true">Marinade</span></a></li>
+<li><a class="backer" href="https://rockawayx.com" target="_blank" rel="noopener"><img src="assets/images/projects/rockawayx.jpg" alt="RockawayX" loading="lazy"><span class="backer-tip" aria-hidden="true">RockawayX</span></a></li>
+<li><a class="backer" href="https://www.bybit.eu" target="_blank" rel="noopener"><img src="assets/images/projects/bybit.svg" alt="Bybit EU" loading="lazy"><span class="backer-tip" aria-hidden="true">Bybit EU</span></a></li>
+<li><span class="backer" tabindex="0"><img src="assets/images/projects/nodemonster.jpg" alt="NodeMonster" loading="lazy"><span class="backer-tip" aria-hidden="true">NodeMonster</span></span></li>
+<li><span class="backer" tabindex="0"><img src="assets/images/projects/accretion.jpg" alt="Accretion" loading="lazy"><span class="backer-tip" aria-hidden="true">Accretion</span></span></li>
+<li><span class="backer" tabindex="0"><img src="assets/images/projects/carbium.svg" alt="Carbium" loading="lazy"><span class="backer-tip" aria-hidden="true">Carbium</span></span></li>
+</ul>
 </div>
 </main>
+<nav class="bar top ev-nav" id="ev-nav" aria-label="Main" inert>
+<a class="logo" href="#top" aria-label="Superteam Czechia &amp; Slovakia home"><img src="assets/images/logo.png" alt=""></a>
+<div class="links" id="ev-nav-links">
+<a href="#top" data-spy="top">ECOSYSTEM</a>
+<a href="#events" data-spy="events" aria-current="page">EVENTS</a>
+<a href="#">OPPORTUNITIES</a>
+<a href="#">BUILD STATION</a>
+<a href="#">BLOG</a>
+</div>
+<a class="join" href="#">JOIN <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></a>
+<button type="button" class="menu-btn" id="ev-menu-btn" aria-expanded="false" aria-controls="ev-nav-links" aria-label="Menu"><span aria-hidden="true"></span></button>
+</nav>
+<section class="ev-page" id="events" aria-label="Events">
+<div class="ev-glow" aria-hidden="true"></div>
+<div class="ev-deco" id="ev-deco" aria-hidden="true">
+<svg class="defs" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="g-cz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2CC0EE"/><stop offset=".5" stop-color="#0A6FE0"/><stop offset="1" stop-color="#2340D8"/></linearGradient>
+<linearGradient id="g-bulb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2CC0EE"/><stop offset=".45" stop-color="#2340D8"/><stop offset=".75" stop-color="#7B2FF7"/><stop offset="1" stop-color="#E8103A"/></linearGradient>
+<linearGradient id="g-sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6A1FA0"/><stop offset=".5" stop-color="#B5157A"/><stop offset="1" stop-color="#E8103A"/></linearGradient>
+</defs></svg>
+<div class="ev-side l">
+<svg class="doodle ev-d" style="--y:7%;--x:50%;--w:118px;--r:-4deg;--t:0s" viewBox="0 0 30 23" shape-rendering="crispEdges"><path fill="url(#g-cz)" d="M8 0h1v1h-1zM21 0h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM19 3h1v1h-1zM23 3h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM23 4h1v1h-1zM25 4h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM25 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM8 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM21 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM4 7h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM17 7h1v1h-1zM21 7h1v1h-1zM25 7h1v1h-1zM4 8h1v1h-1zM12 8h1v1h-1zM17 8h1v1h-1zM25 8h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM25 9h1v1h-1zM4 10h1v1h-1zM12 10h1v1h-1zM17 10h1v1h-1zM25 10h1v1h-1zM4 11h1v1h-1zM8 11h1v1h-1zM12 11h1v1h-1zM17 11h1v1h-1zM21 11h1v1h-1zM25 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM17 12h1v1h-1zM21 12h1v1h-1zM25 12h1v1h-1zM4 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM25 13h1v1h-1zM4 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM25 14h1v1h-1zM4 15h1v1h-1zM8 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM21 15h1v1h-1zM25 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM8 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM21 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM0 17h1v1h-1zM4 17h1v1h-1zM12 17h1v1h-1zM17 17h1v1h-1zM25 17h1v1h-1zM29 17h1v1h-1zM0 18h1v1h-1zM4 18h1v1h-1zM12 18h1v1h-1zM17 18h1v1h-1zM25 18h1v1h-1zM29 18h1v1h-1zM0 19h1v1h-1zM4 19h1v1h-1zM12 19h1v1h-1zM17 19h1v1h-1zM25 19h1v1h-1zM29 19h1v1h-1zM0 20h1v1h-1zM4 20h1v1h-1zM12 20h1v1h-1zM17 20h1v1h-1zM25 20h1v1h-1zM29 20h1v1h-1zM0 21h1v1h-1zM4 21h1v1h-1zM12 21h1v1h-1zM17 21h1v1h-1zM25 21h1v1h-1zM29 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1z"/></svg>
+<svg class="plus ev-d" style="--y:4%;--x:84%;--w:16px;--t:-2s" viewBox="0 0 5 5" shape-rendering="crispEdges"><path fill="url(#g-cz)" d="M2 0h1v1h-1zM2 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1z"/></svg>
+<img class="ev-d" src="assets/svg/folk-star.svg" alt="" style="--y:19%;--x:42%;--w:58px;--r:8deg;--t:-1.4s">
+<svg class="plus ev-d" style="--y:25%;--x:76%;--w:12px;--t:-3s" viewBox="0 0 5 5" shape-rendering="crispEdges"><path fill="url(#g-cz)" d="M2 0h1v1h-1zM2 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1z"/></svg>
+<svg class="doodle ev-d" style="--y:33%;--x:58%;--w:74px;--r:3deg;--t:-2.2s" viewBox="0 0 16 14" shape-rendering="crispEdges"><path fill="url(#g-cz)" d="M2 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM1 1h1v1h-1zM4 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM6 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM5 9h1v1h-1zM11 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM3 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM0 11h1v1h-1zM11 11h1v1h-1zM0 12h1v1h-1zM6 12h1v1h-1zM11 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1z"/></svg>
+<img class="ev-d" src="assets/svg/solana.svg" alt="" style="--y:47%;--x:42%;--w:84px;--r:-6deg;--t:-.6s">
+<svg class="plus ev-d" style="--y:55%;--x:18%;--w:14px;--t:-4s" viewBox="0 0 5 5" shape-rendering="crispEdges"><path fill="url(#g-cz)" d="M2 0h1v1h-1zM2 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1z"/></svg>
+<svg class="doodle ev-d" style="--y:63%;--x:56%;--w:96px;--r:-3deg;--t:-3.3s" viewBox="0 0 21 18" shape-rendering="crispEdges"><path fill="url(#g-cz)" d="M3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM12 2h1v1h-1zM20 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM20 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM8 8h1v1h-1zM12 8h1v1h-1zM20 8h1v1h-1zM1 9h1v1h-1zM7 9h1v1h-1zM13 9h1v1h-1zM19 9h1v1h-1zM1 10h1v1h-1zM7 10h1v1h-1zM13 10h1v1h-1zM19 10h1v1h-1zM1 11h1v1h-1zM7 11h1v1h-1zM13 11h1v1h-1zM19 11h1v1h-1zM1 12h1v1h-1zM7 12h1v1h-1zM13 12h1v1h-1zM19 12h1v1h-1zM0 13h1v1h-1zM8 13h1v1h-1zM12 13h1v1h-1zM20 13h1v1h-1zM0 14h1v1h-1zM8 14h1v1h-1zM12 14h1v1h-1zM20 14h1v1h-1zM0 15h1v1h-1zM8 15h1v1h-1zM12 15h1v1h-1zM20 15h1v1h-1zM1 16h1v1h-1zM7 16h1v1h-1zM13 16h1v1h-1zM19 16h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1z"/></svg>
+<img class="ev-d ev-tw" src="assets/svg/sparkle.svg" alt="" style="--y:74%;--x:28%;--w:22px;--t:-1s">
+<img class="ev-d" src="assets/svg/mug.svg" alt="" style="--y:83%;--x:52%;--w:70px;--r:7deg;--t:-2.7s">
+<svg class="plus ev-d" style="--y:93%;--x:74%;--w:12px;--t:-1.6s" viewBox="0 0 5 5" shape-rendering="crispEdges"><path fill="url(#g-cz)" d="M2 0h1v1h-1zM2 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1z"/></svg>
+</div>
+<div class="ev-side r">
+<svg class="doodle ev-d" style="--y:6%;--x:46%;--w:126px;--r:3deg;--t:-1s" viewBox="0 0 26 11" shape-rendering="crispEdges"><path fill="url(#g-sk)" d="M10 0h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM12 2h1v1h-1zM7 3h1v1h-1zM13 3h1v1h-1zM19 3h1v1h-1zM6 4h1v1h-1zM14 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM5 5h1v1h-1zM15 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM4 6h1v1h-1zM16 6h1v1h-1zM22 6h1v1h-1zM3 7h1v1h-1zM23 7h1v1h-1zM2 8h1v1h-1zM24 8h1v1h-1zM1 9h1v1h-1zM25 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1z"/></svg>
+<svg class="plus ev-d" style="--y:13%;--x:18%;--w:14px;--t:-3.4s" viewBox="0 0 5 5" shape-rendering="crispEdges"><path fill="url(#g-sk)" d="M2 0h1v1h-1zM2 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1z"/></svg>
+<img class="ev-d ev-tw" src="assets/svg/sparkle.svg" alt="" style="--y:20%;--x:74%;--w:24px;--t:-2s">
+<svg class="doodle ev-d" style="--y:28%;--x:44%;--w:68px;--r:-8deg;--t:-.4s" viewBox="0 0 13 13" shape-rendering="crispEdges"><path fill="url(#g-sk)" d="M6 0h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM8 6h1v1h-1zM12 6h1v1h-1zM1 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1zM11 7h1v1h-1zM2 8h1v1h-1zM6 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM6 12h1v1h-1z"/></svg>
+<img class="ev-d" src="assets/svg/sheep.svg" alt="" style="--y:41%;--x:56%;--w:104px;--r:4deg;--t:-2.6s">
+<svg class="plus ev-d" style="--y:50%;--x:82%;--w:12px;--t:-1.2s" viewBox="0 0 5 5" shape-rendering="crispEdges"><path fill="url(#g-sk)" d="M2 0h1v1h-1zM2 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1z"/></svg>
+<svg class="doodle ev-d" style="--y:59%;--x:42%;--w:100px;--r:-3deg;--t:-3.8s" viewBox="0 0 22 13" shape-rendering="crispEdges"><path fill="url(#g-sk)" d="M8 0h1v1h-1zM9 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM5 2h1v1h-1zM20 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM21 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM16 4h1v1h-1zM21 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM21 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM12 6h1v1h-1zM21 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1z"/></svg>
+<img class="ev-d" src="assets/svg/sandals.svg" alt="" style="--y:72%;--x:60%;--w:60px;--r:-10deg;--t:-1.8s">
+<svg class="plus ev-d" style="--y:80%;--x:22%;--w:16px;--t:-4.4s" viewBox="0 0 5 5" shape-rendering="crispEdges"><path fill="url(#g-sk)" d="M2 0h1v1h-1zM2 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1z"/></svg>
+<img class="ev-d" src="assets/svg/folk-star.svg" alt="" style="--y:89%;--x:50%;--w:50px;--r:-6deg;--t:-.9s">
+</div>
+</div>
+
+<div class="ev-divide" aria-hidden="true">
+<canvas class="ev-seam" id="ev-seam"></canvas>
+<span class="ev-divide-pill"><i>02</i>Events<svg viewBox="0 0 7 8" width="10" height="12" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h1v5H3zM0 3h1v1H0zM1 4h1v1H1zM2 5h3v1H2zM5 4h1v1H5zM6 3h1v1H6zM3 6h1v1H3z"/></svg></span>
+</div>
+<div class="ev">
+<header class="ev-head">
+<div class="ev-head-txt">
+<p class="ev-kicker">Superteam · Events</p>
+<h2 class="ev-title">Ship code.<br><span>Meet IRL.</span></h2>
+<p class="ev-sub">Meetups, workshops, hackathons and weekly co-working across Czechia &amp; Slovakia. Free, mostly in Prague, always with beers after.</p>
+<div class="ev-cta">
+<a class="join" id="ev-subscribe" href="https://luma.com/user/SolanaCZE" target="_blank" rel="noopener">SUBSCRIBE ON LUMA <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg></a>
+</div>
+</div>
+<dl class="ev-stats" id="ev-stats"></dl>
+</header>
+
+<section class="ev-sec" aria-labelledby="ev-next-h">
+<div class="ev-sec-head">
+<h2 id="ev-next-h">Up next</h2>
+</div>
+<div class="ev-next" id="ev-next"></div>
+</section>
+
+<section class="ev-sec" id="ev-weekly-sec" aria-label="Weekly co-working" hidden>
+<div class="ev-weekly" id="ev-weekly"></div>
+</section>
+
+<section class="ev-sec" aria-labelledby="ev-past-h">
+<div class="ev-sec-head">
+<h2 id="ev-past-h">Past events</h2>
+<a class="ev-all" href="https://luma.com/user/SolanaCZE" target="_blank" rel="noopener">See all <span id="ev-past-n"></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg></a>
+</div>
+<ul class="ev-grid" id="ev-past"></ul>
+</section>
+
+<div class="ev-skyline" aria-hidden="true"><img class="sk-tyn" src="assets/svg/tyn.svg" alt="" style="--vw:320"><img class="sk-star" src="assets/svg/skyline/sparkle.svg" alt="" style="--vw:70"><img class="sk-sheep" src="assets/svg/skyline/sheep.svg" alt="" style="--vw:240"><img class="sk-mtn" src="assets/svg/skyline/mountains.svg" alt="" style="--vw:280"></div>
+<p class="ev-foot">Synced from <a href="https://luma.com/user/SolanaCZE" target="_blank" rel="noopener">Luma</a><span id="ev-updated"></span></p>
+</div>
+
+</section>
 <aside class="panel" id="panel" aria-labelledby="panel-title" hidden>
 <header class="panel-head">
 <div class="panel-ttl">
@@ -104,5 +202,8 @@
 <script src="js/map-data.js" defer></script>
 <script src="js/community-data.js" defer></script>
 <script src="js/main.js" defer></script>
+<script src="js/events-data.js" defer></script>
+<script src="js/events.js" defer></script>
+<script id="luma-checkout" src="https://embed.lu.ma/checkout-button.js" defer></script>
 </body>
 </html>

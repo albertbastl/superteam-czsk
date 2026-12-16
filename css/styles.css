@@ -2230,10 +2230,10 @@ button.card:hover {
 }
 
 /* ---------- Backers: bottom bar ----------
-   Same floating white pill as the top nav (frames the hero). Sits on the pixel horizon that
-   joins the hero to the events below (canvas in js/events.js). */
+   Same floating white pill as the top nav (frames the hero). On scroll it morphs into the
+   full-width backers band that splits the hero from the events (js/events.js). */
 .hero {
-  z-index: 2;   /* above the horizon canvas, which shows through the hero's transparent background */
+  z-index: 2;
 }
 
 .bar.bottom.backers {

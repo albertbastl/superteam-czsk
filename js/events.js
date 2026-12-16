@@ -18,16 +18,28 @@
     if (!on) menu(false);
   }
   new IntersectionObserver(function (en) { show(!en[0].isIntersecting); }).observe(heroNav);
-  // Spy: Ecosystem while the hero fills most of the screen, Events after.
+  // Spy: Ecosystem while the hero fills most of the screen; after that, the last section whose top passed mid-screen.
   var links = nav.querySelectorAll('[data-spy]');
-  new IntersectionObserver(function (en) {
-    var on = en[0].isIntersecting ? 'events' : 'top';
+  var secs = ['opportunities', 'partners', 'team'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  var inEvents = false;
+  function spy() {
+    var on = 'top';
+    if (inEvents) {
+      on = 'events';
+      secs.forEach(function (el) { if (el.getBoundingClientRect().top < innerHeight / 2) on = el.id; });
+    }
     links.forEach(function (a) {
       if (a.dataset.spy === on) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
-    if (en[0].isIntersecting && window.closeMapPanels) window.closeMapPanels();
+  }
+  new IntersectionObserver(function (en) {
+    inEvents = en[0].isIntersecting;
+    spy();
+    if (inEvents && window.closeMapPanels) window.closeMapPanels();
   }, { rootMargin: '0px 0px -50% 0px' }).observe(events);
+  var io = new IntersectionObserver(spy, { rootMargin: '0px 0px -50% 0px' });
+  secs.forEach(function (el) { io.observe(el); });
   btn.addEventListener('click', function () { menu(!nav.classList.contains('menu-open')); });
   nav.addEventListener('click', function (e) { if (e.target.closest('.links a')) menu(false); });
   addEventListener('keydown', function (e) {
@@ -114,7 +126,7 @@
     var first = new Date(all[0].start).getFullYear();
     var stats = [
       [all.length, 'events hosted'],
-      [guests.toLocaleString('en-GB'), 'RSVPs'],
+      [guests, 'RSVPs'],
       [Object.keys(cities).length, 'cities'],
       [weekly.length, 'co-working days']
     ];
@@ -122,10 +134,25 @@
     stats.forEach(function (s) {
       var d = h('div', 'ev-stat');
       d.appendChild(h('dt', null, esc(s[1])));
-      d.appendChild(h('dd', null, esc(s[0])));
+      d.appendChild(h('dd', null, esc(s[0].toLocaleString('en-GB'))));
       dl.appendChild(d);
     });
     dl.setAttribute('aria-label', 'Since ' + first);
+    // Count up once when the strip scrolls into view (final values are already in the DOM).
+    if (!window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var dds = dl.querySelectorAll('dd');
+    dds.forEach(function (dd) { dd.style.minWidth = dd.offsetWidth + 'px'; });   // no width jitter while counting
+    var io = new IntersectionObserver(function (en) {
+      if (!en[0].isIntersecting) return;
+      io.disconnect();
+      var t0 = performance.now(), D = 1400;
+      (function step(now) {
+        var k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 4);
+        dds.forEach(function (dd, i) { dd.textContent = Math.round(stats[i][0] * e).toLocaleString('en-GB'); });
+        if (k < 1) requestAnimationFrame(step);
+      })(t0);
+    }, { threshold: .6 });
+    io.observe(dl);
   })();
 
   // Up next: first one featured large, the rest as rows.
@@ -171,7 +198,7 @@
     var last = weekly[weekly.length - 1];
     var e = up || last;
     var box = document.getElementById('ev-weekly');
-    document.getElementById('ev-weekly-sec').hidden = false;
+    box.hidden = false;
     box.innerHTML =
       '<span class="ev-weekly-art" aria-hidden="true"><img src="assets/svg/laptop.svg" alt=""><img src="assets/svg/mug.svg" alt=""></span>' +
       '<div class="ev-weekly-txt">' +
@@ -223,25 +250,12 @@
   upd();
 })();
 
-// Hero → events seam: shared dot grid + a dithered "pixel horizon" in the brand gradient that straddles the
-// hero's bottom edge (behind the backers bar). Scrolling distorts it: the horizon ripples and slides down, rows
-// glitch sideways and the voxels thin out above while spreading into the events.
+// Hero → events: the events' dot grid continues the hero's exactly (same pitch/phase, hero fade carried over).
 (function () {
   var hero = document.querySelector('.hero');
   var sec = document.getElementById('events');
-  var cv = document.getElementById('ev-seam');
-  if (!sec || !cv) return;
-  var div = cv.parentNode;
-  var pill = div.querySelector('.ev-divide-pill');
-  var g = cv.getContext('2d');
-  var STOPS = [[44,192,238],[10,111,224],[35,64,216],[106,31,160],[181,21,122],[232,16,58]];
-  // 8x8 Bayer matrix → ordered dithering, the classic pixel-art gradient.
-  var BAYER = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,
-    3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21].map(function (v) { return (v + .5) / 64; });
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+  if (!hero || !sec) return;
   function syncGrid() {
-    if (!hero) return;
     var cs = getComputedStyle(hero);
     ['--dp', '--ds', '--dx', '--dy'].forEach(function (k) { var v = cs.getPropertyValue(k).trim(); if (v) sec.style.setProperty(k, v); });
     var w = hero.offsetWidth, h = hero.offsetHeight;
@@ -249,91 +263,204 @@
     sec.style.setProperty('--rx', w * .75 + 'px');
     sec.style.setProperty('--ry', h * .7 + 'px');
   }
-  function rgb(t, l) {
-    var f = Math.min(.999, Math.max(0, t)) * (STOPS.length - 1), i = Math.floor(f), k = f - i;
-    var a = STOPS[i], b = STOPS[i + 1];
-    return 'rgb(' + a.map(function (v, j) { var c = v + (b[j] - v) * k; return Math.round(c + (255 - c) * l); }).join(',') + ')';
-  }
-  function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
-
-  var W, H, UP, P, S, cols, rows, x0, rowGlitch, hole, range = [0, 1], time = 0;
-
-  function setup() {
-    var dpr = Math.min(2, devicePixelRatio || 1);
-    W = cv.clientWidth; H = cv.clientHeight;
-    if (!W) return;
-    UP = parseFloat(getComputedStyle(div).getPropertyValue('--up')) || 240;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    P = W < 640 ? 8 : 10; S = W < 640 ? 5 : 6;   // wide gaps so each voxel reads as its own square
-    cols = Math.ceil(W / P) + 1; rows = Math.ceil(H / P);
-    x0 = Math.round((W - Math.floor(W / P) * P) / 2) - P;
-    var r = rng(5);
-    rowGlitch = [];
-    for (var i = 0; i < rows; i++) rowGlitch.push(r() < .3 ? (r() - .5) * 2 : 0);
-    var pr = pill.getBoundingClientRect(), br = cv.getBoundingClientRect();
-    hole = [pr.left - br.left - 24, pr.top - br.top - 14, pr.right - br.left + 24, pr.bottom - br.top + 14];
-    // Distortion runs from first scroll until the divider pill sits mid-screen.
-    var top = sec.getBoundingClientRect().top + scrollY;
-    var a = Math.max(0, top - innerHeight);
-    range = [a, Math.max(a + 240, top + div.offsetHeight - innerHeight * .55)];
-  }
-
-  function draw() {
-    if (!W) return;
-    var p = reduce ? 0 : Math.min(1, Math.max(0, (scrollY - range[0]) / (range[1] - range[0])));
-    var y0 = UP + p * 60;                         // horizon slides down into the events
-    var upFall = 36 * (1 - .5 * p) + 6;          // voxels above thin out…
-    var downFall = 44 + p * 46;                   // …and spill further down
-    var amp = Math.sin(p * Math.PI) * 3;          // sideways glitch peaks mid-scroll
-    var ph = p * 5 + time;
-    g.clearRect(0, 0, W, H);
-    for (var r = 0; r < rows; r++) {
-      var y = r * P;
-      var dy = y + P / 2 - y0;
-      var base = .44 * Math.exp(-(dy < 0 ? -dy / upFall : dy / downFall));
-      base *= Math.min(1, (H - y) / 80);           // fade out before the canvas edge, no hard cut
-      if (base < .02) continue;
-      var shift = Math.round(rowGlitch[r] * amp) * P;
-      var lift = Math.min(.6, Math.abs(dy) / 220);
-      for (var c = 0; c < cols; c++) {
-        var x = x0 + c * P + shift;
-        if (x < -P || x > W) continue;
-        var d = base + .09 * Math.sin(c * .07 + 1.3 + ph) * Math.min(1, base * 3) + .05 * Math.sin(c * .19 - ph * 1.4) * Math.min(1, base * 3);
-        if (x + S > hole[0] && x < hole[2] && y + S > hole[1] && y < hole[3]) d *= .15;
-        if (d <= BAYER[(r & 7) * 8 + (c & 7)]) continue;
-        g.globalAlpha = Math.min(.8, .18 + d);
-        g.fillStyle = rgb((x + S / 2) / W, lift);
-        g.fillRect(x, y, S, S);
-      }
-    }
-    g.globalAlpha = 1;
-  }
-
   syncGrid();
-  setup();
-  draw();
-
-  var raf = 0;
-  function queue() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(); }); }
-  addEventListener('scroll', queue, { passive: true });
   var t;
-  addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { syncGrid(); setup(); draw(); }, 150); });
-  addEventListener('load', function () { syncGrid(); setup(); draw(); });
+  addEventListener('resize', function () { clearTimeout(t); t = setTimeout(syncGrid, 150); });
+  addEventListener('load', syncGrid);
   var map = document.querySelector('.map');
   if (window.ResizeObserver && map) new ResizeObserver(syncGrid).observe(map);
+})();
 
-  // Gentle idle ripple while the horizon is on screen (~24 fps).
-  if (reduce || !('IntersectionObserver' in window)) return;
-  var live = false, last = 0;
-  function tick(now) {
-    if (!live) return;
-    if (now - last > 42) { time = now / 1000 * .5; last = now; draw(); }
-    requestAnimationFrame(tick);
+// Backers band: the hero's backers pill detaches on scroll and morphs into the full-width band (FLIP-style).
+// At p=0 the band is clipped to the pill's exact rect and translated onto it, showing a white skin + a copy of
+// the pill's contents; by p=1 it has slid into its own slot at full width with the logo carousel. The real pill
+// is hidden while the band stands in for it. The logo list is cloned once so the carousel loops seamlessly.
+(function () {
+  var bk = document.getElementById('bk');
+  if (!bk) return;
+  var band = bk.querySelector('.bk-band');
+  var list = bk.querySelector('.bk-list');
+  var clone = list.cloneNode(true);
+  clone.setAttribute('aria-hidden', 'true');
+  clone.querySelectorAll('a').forEach(function (a) { a.tabIndex = -1; });
+  list.parentNode.appendChild(clone);
+  var pill = document.querySelector('.hero .backers');
+  if (!pill || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var skin = bk.querySelector('.bk-skin');
+  var face = pill.cloneNode(true);
+  face.removeAttribute('role');
+  face.removeAttribute('aria-label');
+  face.classList.add('bk-face');
+  face.setAttribute('aria-hidden', 'true');
+  face.inert = true;
+  band.appendChild(face);
+
+  var m = null;   // geometry in document coordinates
+  function measure() {
+    // Tuck the band up under the hero so its top lines up with the pill's top: short slide, it grows downward.
+    var pr = pill.getBoundingClientRect(), hr = document.querySelector('.hero').getBoundingClientRect();
+    bk.style.marginTop = -Math.max(0, hr.bottom - pr.top) + 'px';
+    var br = bk.getBoundingClientRect(), bh = bk.offsetHeight;
+    m = {
+      pw: pr.width, ph: pr.height, w: br.width, bh: bh,
+      dy: (pr.top + pr.height / 2) - (br.top + bh / 2),                        // pill centre → band centre
+      end: Math.max(200, br.top + scrollY + bh / 2 - innerHeight * .55)       // band settles a bit above mid-screen
+    };
+    face.style.setProperty('--pw', m.pw + 'px');
+    face.style.setProperty('--ph', m.ph + 'px');
   }
-  new IntersectionObserver(function (en) {
-    var was = live;
-    live = en[0].isIntersecting;
-    if (live && !was) requestAnimationFrame(tick);
-  }).observe(cv);
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function seg(t, a, b) { return Math.min(1, Math.max(0, (t - a) / (b - a))); }
+  var raf = 0;
+  function draw() {
+    raf = 0;
+    if (!m) measure();
+    var t = Math.min(1, Math.max(0, scrollY / m.end));
+    // Three beats: drop (white pill slides into the band's slot) → charge (brand gradient wipes through it,
+    // like a loading bar) → burst (gradient pill expands to full width, then title + carousel come in).
+    var drop = ease(seg(t, 0, .45)), wipe = ease(seg(t, .42, .62)), grow = ease(seg(t, .6, 1)), q = 1 - grow;
+    var v = Math.max(0, (m.bh - m.ph) / 2) * q, h = Math.max(0, (m.w - m.pw) / 2) * q;
+    band.style.clipPath = 'inset(' + v.toFixed(1) + 'px ' + h.toFixed(1) + 'px round ' + (m.ph / 2 * Math.min(1, q / .12)).toFixed(1) + 'px)';
+    band.style.transform = drop < 1 ? 'translateY(' + (m.dy * (1 - drop)).toFixed(1) + 'px)' : '';
+    bk.style.setProperty('--p', seg(t, .82, 1).toFixed(4));
+    var hw = (m.w - m.pw) / 2;
+    skin.style.clipPath = 'inset(0 0 0 ' + (hw + m.pw * wipe).toFixed(1) + 'px)';
+    skin.style.opacity = wipe < 1 ? 1 : 0;
+    face.style.opacity = (1 - seg(t, .4, .55)).toFixed(3);
+    // Swap: the real pill (interactive) at rest, the band's copy once scrolling starts.
+    var resting = t === 0;
+    pill.style.visibility = resting ? '' : 'hidden';
+    band.style.visibility = resting ? 'hidden' : '';
+  }
+  function queue() { if (!raf) raf = requestAnimationFrame(draw); }
+  function remeasure() {
+    // Measure from the top of the page's layout, independent of the current morph state.
+    m = null; queue();
+  }
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', remeasure);
+  addEventListener('load', remeasure);
+  if (window.ResizeObserver) new ResizeObserver(remeasure).observe(document.body);
+  draw();
+})();
+
+// Bands: offset each band's dot grid by its position so it lands on the page grid exactly.
+(function () {
+  var sec = document.getElementById('events');
+  var bands = sec ? sec.querySelectorAll('.band') : [];
+  if (!bands.length) return;
+  function sync() {
+    var a = sec.getBoundingClientRect();
+    bands.forEach(function (el) {
+      var b = el.getBoundingClientRect();
+      el.style.setProperty('--tx', (b.left - a.left) + 'px');
+      el.style.setProperty('--ty', (b.top - a.top) + 'px');
+    });
+  }
+  new ResizeObserver(sync).observe(sec);
+  addEventListener('resize', sync);
+  sync();
+})();
+
+// Dark zone edges: dithered voxel dissolve, one full-size SVG mask so nothing repeats. Voxels sit on the page
+// dot grid (7px over the 5px dots, 9px pitch); density rises toward the core in clumps (1-D value noise),
+// innermost row solid. Rows must match --fz in CSS (12 desktop, 8 mobile).
+(function () {
+  var band = document.querySelector('.dz');
+  if (!band) return;
+  var P = 9, S = 7, lastW = 0, lastH = 0;
+  function hash(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
+  function noise(x) { var i = Math.floor(x), f = x - i; f = f * f * (3 - 2 * f); return hash(i, 7) * (1 - f) + hash(i + 1, 7) * f; }
+  function mod(a, n) { return ((a % n) + n) % n; }
+  function build() {
+    var w = band.offsetWidth, h = band.offsetHeight;
+    if (w === lastW && h === lastH) return;
+    lastW = w; lastH = h;
+    var R = innerWidth <= 640 ? 8 : 12;
+    var cs = getComputedStyle(band);
+    var tx = parseFloat(cs.getPropertyValue('--tx')) || 0, ty = parseFloat(cs.getPropertyValue('--ty')) || 0;
+    var ox = mod(-tx, P) - 1, oy = mod(-ty, P) - 1;
+    var cols = Math.ceil((w - ox) / P), K = Math.floor((h - oy - S) / P);
+    var d = '';
+    for (var c = 0; c < cols; c++) {
+      var x = ox + c * P;
+      for (var e = 0; e < 2; e++) {
+        var n = noise(c / 6 + e * 50) * .65 + noise(c / 2 + e * 90) * .35;
+        for (var r = 0; r < R - 1; r++) {
+          var t = (r + 1) / R, p = r === R - 2 ? 1 : Math.min(.94, Math.pow(t, 1.3) + (n - .5) * .7 * (1 - t));
+          if (hash(c + e * 977, r) < p) d += 'M' + x + ' ' + (oy + (e ? K - r : r) * P) + 'h' + S + 'v' + S + 'h-' + S + 'z';
+        }
+      }
+    }
+    var top = oy + (R - 2) * P + S, bot = oy + (K - R + 2) * P;
+    d += 'M0 ' + top + 'h' + w + 'v' + (bot - top) + 'h-' + w + 'z';
+    var url = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><path d="' + d + '"/></svg>') + '") 0 0/100% 100% no-repeat';
+    band.style.webkitMask = url;
+    band.style.mask = url;
+    band.style.setProperty('--fz', (oy + R * P) + 'px');
+  }
+  if (window.ResizeObserver) new ResizeObserver(function () { requestAnimationFrame(build); }).observe(band);
+  addEventListener('resize', build);
+  build();
+})();
+
+// Opportunity cards: spotlight + border glow follow the cursor.
+(function () {
+  var grid = document.querySelector('.op-grid');
+  if (!grid || !matchMedia('(hover: hover)').matches) return;
+  grid.addEventListener('pointermove', function (e) {
+    var a = e.target.closest('.op-card a');
+    if (!a) return;
+    var r = a.getBoundingClientRect();
+    a.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    a.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+})();
+
+// Join: dithered voxel fields sized to their boxes, one off each window edge — dense at the edge, scattering
+// toward the text and toward the top and bottom. The right one has a heart cut out. The gradient spans the
+// window, so the left field is cyan and the right one runs blue → red. Rebuilt when the size changes.
+(function () {
+  var heart = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'];
+  function ease(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+  function field(box, left) {
+    var last = '';
+    function draw() {
+      var w = box.clientWidth, h = box.clientHeight;
+      if (!w || !h || w + 'x' + h === last) return;
+      last = w + 'x' + h;
+      var S = w < 700 && !left ? 14 : 18, C = Math.ceil(w / S), R = Math.floor(h / S), seed = left ? 3 : 7;
+      var hx = left ? -99 : C - Math.round(Math.min(C * 0.35, 14)), hy = Math.round((R - 6) / 2);
+      var span = left ? 0.85 : 0.6, gx = box.getBoundingClientRect().left;
+      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      var rects = '';
+      for (var y = 0; y < R; y++) for (var x = 0; x < C; x++) {
+        var r = rnd(), hr = heart[y - hy];
+        if (hr && hr[x - hx] === '1') continue;
+        var t = x / (C - 1);
+        var p = ease(((left ? 1 - t : t) - 0.05) / span) * ease(Math.min(y + 1, R - y) / 4);
+        if (r > p) continue;
+        var g = p > 0.6 ? S - 4 : p > 0.3 ? S - 7 : S - 10, o = (S - g) / 2;
+        var px = left ? w - (C - x) * S + o : x * S + o;
+        rects += '<rect x="' + px + '" y="' + (y * S + o + (h - R * S) / 2) + '" width="' + g + '" height="' + g + '" rx="2" opacity="' + (0.35 + 0.65 * p).toFixed(2) + '"/>';
+      }
+      var id = 'g-jn-' + (left ? 'l' : 'r');
+      box.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '"><defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + -gx + '" y1="0" x2="' + (innerWidth - gx) + '" y2="' + h + '">' +
+        '<stop offset="0" stop-color="#2CC0EE"/><stop offset=".35" stop-color="#0A6FE0"/><stop offset=".55" stop-color="#2340D8"/><stop offset=".78" stop-color="#7B2FF7"/><stop offset="1" stop-color="#E8103A"/></linearGradient></defs>' +
+        '<g fill="url(#' + id + ')">' + rects + '</g></svg>';
+    }
+    new ResizeObserver(draw).observe(box);
+    draw();
+  }
+  document.querySelectorAll('.jn-vox').forEach(function (b) { field(b, b.classList.contains('l')); });
+})();
+
+// Background doodles stop above the Join section, so nothing shows through the voxel fields or the footer.
+(function () {
+  var sec = document.getElementById('events'), deco = document.getElementById('ev-deco'), jn = document.getElementById('join');
+  if (!sec || !deco || !jn) return;
+  function sync() { deco.style.bottom = (sec.getBoundingClientRect().bottom - jn.getBoundingClientRect().top) + 'px'; }
+  new ResizeObserver(sync).observe(sec);
+  sync();
 })();
